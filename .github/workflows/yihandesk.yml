@@ -1,4 +1,4 @@
-name: YihanDesk
+name: 依涵RustDesk
 on:
   workflow_dispatch:
     inputs:
@@ -107,7 +107,7 @@ jobs:
           prepare('rd.example.org', key)
           config = (ROOT / CONFIG).read_text('utf-8')
           assert 'rd.example.org:21117' in config and key in config
-          assert 'YihanDesk' in (ROOT / 'flutter/lib/main.dart').read_text('utf-8')
+          assert '依涵RustDesk' in (ROOT / 'flutter/lib/main.dart').read_text('utf-8')
           PY
 
   generate-bridge:
@@ -163,7 +163,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - name: Apply YihanDesk defaults
+      - name: Apply 依涵RustDesk defaults
         shell: bash
         env:
           YIHAN_HOST: ${{ vars.YIHAN_HOST }}
@@ -423,10 +423,10 @@ jobs:
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
 
-      - name: Save YihanDesk package
+      - name: Save 依涵RustDesk package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: YihanDesk-windows-${{ matrix.job.arch }}
+          name: 依涵RustDesk-windows-${{ matrix.job.arch }}
           path: ./SignOutput/*.exe
           if-no-files-found: error
           retention-days: 7
@@ -463,7 +463,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - name: Apply YihanDesk defaults
+      - name: Apply 依涵RustDesk defaults
         shell: bash
         env:
           YIHAN_HOST: ${{ vars.YIHAN_HOST }}
@@ -625,10 +625,10 @@ jobs:
           sed -i -e 's/MAXIMUM_UNMOUNTING_ATTEMPTS=3/MAXIMUM_UNMOUNTING_ATTEMPTS=7/' "$CREATE_DMG"
           create-dmg --icon "RustDesk.app" 200 190 --hide-extension "RustDesk.app" --window-size 800 400 --app-drop-link 600 185 rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.dmg ./flutter/build/macos/Build/Products/Release/RustDesk.app
 
-      - name: Save YihanDesk package
+      - name: Save 依涵RustDesk package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: YihanDesk-macos-${{ matrix.job.arch }}
+          name: 依涵RustDesk-macos-${{ matrix.job.arch }}
           path: ./rustdesk-*.dmg
           if-no-files-found: error
           retention-days: 7
@@ -700,7 +700,7 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - name: Apply YihanDesk defaults
+      - name: Apply 依涵RustDesk defaults
         shell: bash
         env:
           YIHAN_HOST: ${{ vars.YIHAN_HOST }}
@@ -888,10 +888,10 @@ jobs:
           mkdir -p signed-apk; pushd signed-apk
           mv ../rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}${{ matrix.job.suffix }}.apk .
 
-      - name: Save YihanDesk package
+      - name: Save 依涵RustDesk package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: YihanDesk-android-${{ matrix.job.arch }}
+          name: 依涵RustDesk-android-${{ matrix.job.arch }}
           path: signed-apk/*.apk
           if-no-files-found: error
           retention-days: 7
