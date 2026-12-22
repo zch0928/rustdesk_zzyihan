@@ -5,7 +5,7 @@ on:
       platform:
         description: Client platform
         type: choice
-        options: [windows, android, macos, all, check]
+        options: [windows, android, macos, mac-arm, mac-intel, all, check]
         default: windows
   push:
     branches: [yihandesk]
@@ -69,6 +69,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       platform: ${{ steps.select.outputs.platform }}
+      mac: ${{ steps.select.outputs.mac }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
@@ -86,9 +87,25 @@ jobs:
           fi
           python3 yihan/prepare.py --check
           case "$platform" in
-            windows|android|macos|all) echo "platform=$platform" >> "$GITHUB_OUTPUT" ;;
+            windows|android|macos|mac-arm|mac-intel|all) echo "platform=$platform" >> "$GITHUB_OUTPUT" ;;
             *) echo "Invalid platform"; exit 1 ;;
           esac
+          python3 - "$platform" <<'PY'
+          import json, os, sys
+          jobs = {
+            "mac-intel": {"target": "x86_64-apple-darwin", "os": "macos-26-intel",
+                          "extra-build-args": "", "extra-cargo-features": "",
+                          "arch": "x86_64", "vcpkg-triplet": "x64-osx"},
+            "mac-arm": {"target": "aarch64-apple-darwin", "os": "macos-latest",
+                        "extra-build-args": "--screencapturekit",
+                        "extra-cargo-features": ",screencapturekit",
+                        "arch": "aarch64", "vcpkg-triplet": "arm64-osx"}
+          }
+          selected = sys.argv[1]
+          matrix = [jobs[selected]] if selected in jobs else list(jobs.values())
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("mac=" + json.dumps(matrix), file=out)
+          PY
       - name: Test on the pinned submodule without packaging
         if: steps.select.outputs.platform == 'check'
         run: |
@@ -432,31 +449,14 @@ jobs:
           retention-days: 7
 
   build-for-macOS:
-    if: needs.settings.outputs.platform == 'macos' || needs.settings.outputs.platform == 'all'
+    if: contains(fromJSON('["macos","mac-arm","mac-intel","all"]'), needs.settings.outputs.platform)
     name: ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
     needs: [settings, generate-bridge]
     strategy:
       fail-fast: false
       matrix:
-        job:
-          - {
-              target: x86_64-apple-darwin,
-              os: macos-26-intel, #macos-latest or macos-14 use M1 now, https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners/about-github-hosted-runners#:~:text=14%20GB-,macos%2Dlatest%20or%20macos%2D14,-The%20macos%2Dlatestlabel
-              extra-build-args: "",
-              extra-cargo-features: "",
-              arch: x86_64,
-              vcpkg-triplet: x64-osx,
-            }
-          - {
-              target: aarch64-apple-darwin,
-              os: macos-26,
-              # extra-build-args: "--disable-flutter-texture-render", # disable this for mac, because we see a lot of users reporting flickering both on arm and x64, and we can not confirm if texture rendering has better performance if htere is no vram, https://github.com/rustdesk/rustdesk/issues/6296
-              extra-build-args: "--screencapturekit",
-              extra-cargo-features: ",screencapturekit",
-              arch: aarch64,
-              vcpkg-triplet: arm64-osx,
-            }
+        job: ${{ fromJSON(needs.settings.outputs.mac) }}
     steps:
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
