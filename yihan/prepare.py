@@ -1,4 +1,4 @@
-"""Apply YihanDesk defaults to a clean recursive checkout before compiling."""
+"""Apply 依涵RustDesk defaults to a clean recursive checkout before compiling."""
 import base64
 import os
 import sys
@@ -46,27 +46,33 @@ def prepare(host, key, check=False):
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.connected_tv_rounded, color: Color(0xFF3385FF), size: 28),
         SizedBox(width: 8),
-        Flexible(child: Text('YihanDesk', overflow: TextOverflow.ellipsis,
+        Flexible(child: Text('依涵RustDesk', overflow: TextOverflow.ellipsis,
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700))),
       ]),
     );""")
     replace("flutter/lib/main.dart", ": bind.mainGetAppNameSync(),",
-            ": 'YihanDesk',")
+            ": '依涵RustDesk',")
     replace("flutter/lib/mobile/pages/home_page.dart",
             "return Text(bind.mainGetAppNameSync());",
-            "return const Text('一涵远程 · YihanDesk');")
+            "return const Text('依涵RustDesk');")
     replace("flutter/android/app/src/main/AndroidManifest.xml",
-            'android:label="RustDesk"', 'android:label="一涵远程"')
+            'android:label="RustDesk"', 'android:label="依涵RustDesk"')
+    replace("flutter/windows/runner/main.cpp",
+            '  HWND hwnd = ::FindWindowW(getWindowClassName(), app_name.c_str());',
+            r'''  if (app_name == L"RustDesk") app_name = L"\u4F9D\u6DB5RustDesk";
+  HWND hwnd = ::FindWindowW(getWindowClassName(), app_name.c_str());''')
     replace("flutter/windows/runner/Runner.rc",
             '"FileDescription", "RustDesk Remote Desktop"',
-            '"FileDescription", "YihanDesk Remote Desktop"')
+            '"FileDescription", "依涵RustDesk"')
     replace("flutter/windows/runner/Runner.rc",
-            '"ProductName", "RustDesk"', '"ProductName", "YihanDesk"')
+            '"ProductName", "RustDesk"', '"ProductName", "依涵RustDesk"')
     replace("flutter/macos/Runner/Info.plist", "<key>CFBundleName</key>",
-            "<key>CFBundleDisplayName</key>\n\t<string>YihanDesk</string>\n\t<key>CFBundleName</key>")
+            "<key>CFBundleDisplayName</key>\n\t<string>依涵RustDesk</string>\n\t<key>CFBundleName</key>")
     for path, source in edits.items():
         (ROOT / path).write_bytes(source.encode("utf-8"))
 
 
 if __name__ == "__main__":
-    prepare(os.environ["YIHAN_HOST"], os.environ["YIHAN_KEY"], "--check" in sys.argv)
+    prepare(os.getenv("YIHAN_HOST") or "rd.zzyihan.cn",
+            os.getenv("YIHAN_KEY") or "iQmkPjU0ygs5YkYjK5CQ16tdeLIRRBHvmlkHK2jlK2U=",
+            "--check" in sys.argv)
